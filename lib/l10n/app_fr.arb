@@ -1,0 +1,10 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Nova Store",
+  "navDashboard": "Tableau de bord",
+  "navProducts": "Produits",
+  "navCategories": "Catégories",
+  "navTodaySales": "Ventes du jour",
+  "navArchive": "Archives",
+  "navSettings": "Paramètres"
+}

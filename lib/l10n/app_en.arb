@@ -1,0 +1,10 @@
+{
+  "@@locale": "en",
+  "appTitle": "Nova Store",
+  "navDashboard": "Dashboard",
+  "navProducts": "Products",
+  "navCategories": "Categories",
+  "navTodaySales": "Today Sales",
+  "navArchive": "Archive",
+  "navSettings": "Settings"
+}
