@@ -91,8 +91,14 @@ class SalesDayViewState extends State<SalesDayView> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save Changes')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save Changes'),
+          ),
         ],
       ),
     );
@@ -106,9 +112,9 @@ class SalesDayViewState extends State<SalesDayView> {
       reload();
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString())),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
   }
@@ -118,11 +124,18 @@ class SalesDayViewState extends State<SalesDayView> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete sale'),
-        content: const Text('This sale will be removed and its stock restored.'),
+        content: const Text(
+          'This sale will be removed and its stock restored.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Delete'),
           ),
@@ -141,7 +154,9 @@ class SalesDayViewState extends State<SalesDayView> {
 
     final revenue = _sales.fold<int>(0, (sum, s) => sum + s.totalAmount);
     final profit = _sales.fold<int>(0, (sum, s) => sum + s.totalProfit);
-    final items = _itemsBySale.values.expand((i) => i).fold<int>(0, (sum, i) => sum + i.quantity);
+    final items = _itemsBySale.values
+        .expand((i) => i)
+        .fold<int>(0, (sum, i) => sum + i.quantity);
 
     // Flatten sales -> one row per sale_item, matching the Lovable table (one row per line).
     final rows = <(Sale, SaleItem)>[];
@@ -164,9 +179,26 @@ class SalesDayViewState extends State<SalesDayView> {
             crossAxisSpacing: 16,
             childAspectRatio: 2.4,
             children: [
-              StatCard(label: 'Revenue', value: '$revenue DA', icon: Icons.account_balance_wallet_outlined),
-              StatCard(label: 'Profit', value: '$profit DA', hint: 'FIFO batch cost', icon: Icons.trending_up),
-              StatCard(label: 'Sold Items', value: '$items', hint: '${_sales.length} sales', icon: Icons.inventory_2_outlined),
+              StatCard(
+                label: 'Revenue',
+                value: '$revenue DA',
+                icon: Icons.account_balance_wallet_outlined,
+                accentColor: const Color(0xFF0E7C7B),
+              ),
+              StatCard(
+                label: 'Profit',
+                value: '$profit DA',
+                hint: 'FIFO batch cost',
+                icon: Icons.trending_up,
+                accentColor: const Color(0xFF16A34A),
+              ),
+              StatCard(
+                label: 'Sold Items',
+                value: '$items',
+                hint: '${_sales.length} sales',
+                icon: Icons.inventory_2_outlined,
+                accentColor: const Color(0xFFF2A93B),
+              ),
             ],
           ),
           const SizedBox(height: 20),
@@ -179,40 +211,69 @@ class SalesDayViewState extends State<SalesDayView> {
                     padding: EdgeInsets.all(32),
                     child: Text('No sales recorded on this day.'),
                   )
-                : SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: DataTable(
-                      columns: const [
-                        DataColumn(label: Text('Product')),
-                        DataColumn(label: Text('Quantity'), numeric: true),
-                        DataColumn(label: Text('Unit Price'), numeric: true),
-                        DataColumn(label: Text('Total'), numeric: true),
-                        DataColumn(label: Text('Actions')),
-                      ],
-                      rows: rows.map((pair) {
-                        final sale = pair.$1;
-                        final item = pair.$2;
-                        return DataRow(cells: [
-                          DataCell(Text(_productName(item.productId))),
-                          DataCell(Text('${item.quantity}')),
-                          DataCell(Text('${item.unitPrice} DA')),
-                          DataCell(Text('${item.quantity * item.unitPrice} DA')),
-                          DataCell(Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit_outlined, size: 18),
-                                onPressed: () => _editItem(item),
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: constraints.maxWidth,
+                          ),
+                          child: DataTable(
+                            columns: const [
+                              DataColumn(label: Text('Product')),
+                              DataColumn(
+                                label: Text('Quantity'),
+                                numeric: true,
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline, size: 18),
-                                onPressed: () => _deleteSale(sale),
+                              DataColumn(
+                                label: Text('Unit Price'),
+                                numeric: true,
                               ),
+                              DataColumn(label: Text('Total'), numeric: true),
+                              DataColumn(label: Text('Actions')),
                             ],
-                          )),
-                        ]);
-                      }).toList(),
-                    ),
+                            rows: rows.map((pair) {
+                              final sale = pair.$1;
+                              final item = pair.$2;
+                              return DataRow(
+                                cells: [
+                                  DataCell(Text(_productName(item.productId))),
+                                  DataCell(Text('${item.quantity}')),
+                                  DataCell(Text('${item.unitPrice} DA')),
+                                  DataCell(
+                                    Text(
+                                      '${item.quantity * item.unitPrice} DA',
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 18,
+                                          ),
+                                          onPressed: () => _editItem(item),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 18,
+                                          ),
+                                          onPressed: () => _deleteSale(sale),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      );
+                    },
                   ),
           ),
         ],

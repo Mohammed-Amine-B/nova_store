@@ -9,7 +9,11 @@ import '../../widgets/status_badge.dart';
 class ProductDetailScreen extends StatefulWidget {
   final AppDatabase db;
   final int productId;
-  const ProductDetailScreen({super.key, required this.db, required this.productId});
+  const ProductDetailScreen({
+    super.key,
+    required this.db,
+    required this.productId,
+  });
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -37,9 +41,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (product?.categoryId != null) {
       final categories = await _categoryRepo.getAllWithCounts();
       categoryName = categories
-          .firstWhere((c) => c.category.id == product!.categoryId,
-              orElse: () => CategoryWithCount(
-                  Category(id: -1, name: '—', createdAt: DateTime.now()), 0))
+          .firstWhere(
+            (c) => c.category.id == product!.categoryId,
+            orElse: () => CategoryWithCount(
+              Category(id: -1, name: '—', createdAt: DateTime.now()),
+              0,
+            ),
+          )
           .category
           .name;
     }
@@ -69,7 +77,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_loading)
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final product = _product;
     if (product == null) {
       return Scaffold(
@@ -86,10 +95,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(product.name),
-        leading: const BackButton(),
-      ),
+      appBar: AppBar(title: Text(product.name), leading: const BackButton()),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -98,8 +104,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text('$_categoryName · Barcode ${product.barcode ?? "—"}',
-                      style: Theme.of(context).textTheme.bodyMedium),
+                  child: Text(
+                    '$_categoryName · Barcode ${product.barcode ?? "—"}',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
                 StatusBadge(label: statusLabel(status), tone: tone),
               ],
@@ -124,18 +132,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               children: [
                                 _InfoField('Category', _categoryName),
                                 _InfoField('Barcode', product.barcode ?? '—'),
-                                _InfoField('Minimum Stock', '${product.minStock}'),
+                                _InfoField(
+                                  'Minimum Stock',
+                                  '${product.minStock}',
+                                ),
                                 _InfoField('Batches', '${_batches.length}'),
                               ],
                             ),
                             const SizedBox(height: 20),
                             Row(
                               children: [
-                                Expanded(child: _HighlightBox('Current Stock', '${product.stockQuantity} units')),
+                                Expanded(
+                                  child: _HighlightBox(
+                                    'Current Stock',
+                                    '${product.stockQuantity} units',
+                                  ),
+                                ),
                                 const SizedBox(width: 16),
                                 Expanded(
-                                  child: _HighlightBox('Selling Price',
-                                      product.sellingPrice != null ? '${product.sellingPrice} DA' : 'Not set'),
+                                  child: _HighlightBox(
+                                    'Selling Price',
+                                    product.sellingPrice != null
+                                        ? '${product.sellingPrice} DA'
+                                        : 'Not set',
+                                  ),
                                 ),
                               ],
                             ),
@@ -150,50 +170,103 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       child: _batches.isEmpty
                           ? const Padding(
                               padding: EdgeInsets.all(32),
-                              child: Text('No inventory yet. Use "Add Stock" to record the first batch.'),
+                              child: Text(
+                                'No inventory yet. Use "Add Stock" to record the first batch.',
+                              ),
                             )
-                          : SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-                              columns: const [
-                                DataColumn(label: Text('Batch')),
-                                DataColumn(label: Text('Buy Price'), numeric: true),
-                                DataColumn(label: Text('Remaining Quantity'), numeric: true),
-                                DataColumn(label: Text('Purchase Date')),
-                              ],
-                              rows: _batches.asMap().entries.map((entry) {
-                                final i = entry.key;
-                                final b = entry.value;
-                                return DataRow(cells: [
-                                  DataCell(Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text('Batch #${i + 1}'),
-                                      if (i == 0) ...[
-                                        const SizedBox(width: 8),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-                                            borderRadius: BorderRadius.circular(4),
-                                          ),
-                                          child: Text('NEXT OUT',
-                                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                                  color: Theme.of(context).colorScheme.primary,
-                                                  fontWeight: FontWeight.w700)),
+                          : LayoutBuilder(
+                              builder: (context, constraints) {
+                                return SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minWidth: constraints.maxWidth,
+                                    ),
+                                    child: DataTable(
+                                      columns: const [
+                                        DataColumn(label: Text('Batch')),
+                                        DataColumn(
+                                          label: Text('Buy Price'),
+                                          numeric: true,
+                                        ),
+                                        DataColumn(
+                                          label: Text('Remaining Quantity'),
+                                          numeric: true,
+                                        ),
+                                        DataColumn(
+                                          label: Text('Purchase Date'),
                                         ),
                                       ],
-                                    ],
-                                  )),
-                                  DataCell(Text('${b.buyPrice} DA')),
-                                  DataCell(Text('${b.quantity}')),
-                                  DataCell(Text(
-                                      '${b.purchaseDate.year}-${b.purchaseDate.month.toString().padLeft(2, '0')}-${b.purchaseDate.day.toString().padLeft(2, '0')}')),
-                                ]);
-                              }).toList(),
-          ),
-        ),
-),
+                                      rows: _batches.asMap().entries.map((
+                                        entry,
+                                      ) {
+                                        final i = entry.key;
+                                        final b = entry.value;
+                                        return DataRow(
+                                          cells: [
+                                            DataCell(
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text('Batch #${i + 1}'),
+                                                  if (i == 0) ...[
+                                                    const SizedBox(width: 8),
+                                                    Container(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 6,
+                                                            vertical: 2,
+                                                          ),
+                                                      decoration: BoxDecoration(
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .primary
+                                                            .withValues(
+                                                              alpha: 0.1,
+                                                            ),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              4,
+                                                            ),
+                                                      ),
+                                                      child: Text(
+                                                        'NEXT OUT',
+                                                        style: Theme.of(context)
+                                                            .textTheme
+                                                            .labelSmall
+                                                            ?.copyWith(
+                                                              color:
+                                                                  Theme.of(
+                                                                        context,
+                                                                      )
+                                                                      .colorScheme
+                                                                      .primary,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
+                                            ),
+                                            DataCell(Text('${b.buyPrice} DA')),
+                                            DataCell(Text('${b.quantity}')),
+                                            DataCell(
+                                              Text(
+                                                '${b.purchaseDate.year}-${b.purchaseDate.month.toString().padLeft(2, '0')}-${b.purchaseDate.day.toString().padLeft(2, '0')}',
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
                   ],
                 );
 
@@ -226,7 +299,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 );
 
                 if (narrow) {
-                  return Column(children: [left, const SizedBox(height: 20), right]);
+                  return Column(
+                    children: [left, const SizedBox(height: 20), right],
+                  );
                 }
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,11 +332,21 @@ class _InfoField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6))),
+          Text(
+            label.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.6),
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            value,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );
@@ -286,15 +371,25 @@ class _HighlightBox extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(),
-              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.6))),
+          Text(
+            label.toUpperCase(),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            value,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ],
       ),
     );
   }
 }
+
 class _AddStockDialog extends StatefulWidget {
   final ProductRepository repo;
   final Product product;
@@ -307,8 +402,9 @@ class _AddStockDialog extends StatefulWidget {
 class _AddStockDialogState extends State<_AddStockDialog> {
   final _quantityController = TextEditingController();
   final _buyPriceController = TextEditingController();
-  late final _sellingPriceController =
-      TextEditingController(text: widget.product.sellingPrice?.toString() ?? '');
+  late final _sellingPriceController = TextEditingController(
+    text: widget.product.sellingPrice?.toString() ?? '',
+  );
   DateTime _purchaseDate = DateTime.now();
   bool _saving = false;
 
@@ -371,15 +467,22 @@ class _AddStockDialogState extends State<_AddStockDialog> {
               child: InputDecorator(
                 decoration: const InputDecoration(labelText: 'Purchase Date'),
                 child: Text(
-                    '${_purchaseDate.year}-${_purchaseDate.month.toString().padLeft(2, '0')}-${_purchaseDate.day.toString().padLeft(2, '0')}'),
+                  '${_purchaseDate.year}-${_purchaseDate.month.toString().padLeft(2, '0')}-${_purchaseDate.day.toString().padLeft(2, '0')}',
+                ),
               ),
             ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: _saving ? null : _save, child: const Text('Add Stock')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: const Text('Add Stock'),
+        ),
       ],
     );
   }
@@ -400,9 +503,11 @@ class _MovementsDialog extends StatelessWidget {
         child: FutureBuilder<List<StockMovement>>(
           future: repo.getMovements(product.id),
           builder: (context, snapshot) {
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+            if (!snapshot.hasData)
+              return const Center(child: CircularProgressIndicator());
             final movements = snapshot.data!;
-            if (movements.isEmpty) return const Center(child: Text('No movements recorded.'));
+            if (movements.isEmpty)
+              return const Center(child: Text('No movements recorded.'));
             return ListView.separated(
               itemCount: movements.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
@@ -412,11 +517,14 @@ class _MovementsDialog extends StatelessWidget {
                 return ListTile(
                   leading: Icon(
                     isOut ? Icons.arrow_downward : Icons.arrow_upward,
-                    color: isOut ? Theme.of(context).colorScheme.error : Colors.green,
+                    color: isOut
+                        ? Theme.of(context).colorScheme.error
+                        : Colors.green,
                   ),
                   title: Text(m.note ?? m.type),
                   subtitle: Text(
-                      '${m.createdAt.year}-${m.createdAt.month.toString().padLeft(2, '0')}-${m.createdAt.day.toString().padLeft(2, '0')}'),
+                    '${m.createdAt.year}-${m.createdAt.month.toString().padLeft(2, '0')}-${m.createdAt.day.toString().padLeft(2, '0')}',
+                  ),
                   trailing: Text(isOut ? '-${m.quantity}' : '+${m.quantity}'),
                 );
               },
@@ -425,7 +533,10 @@ class _MovementsDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
       ],
     );
   }

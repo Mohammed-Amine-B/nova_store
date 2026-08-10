@@ -5,6 +5,7 @@ class StatCard extends StatelessWidget {
   final String value;
   final String? hint;
   final IconData icon;
+  final Color? accentColor;
 
   const StatCard({
     super.key,
@@ -12,11 +13,13 @@ class StatCard extends StatelessWidget {
     required this.value,
     this.hint,
     required this.icon,
+    this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final accent = accentColor ?? theme.colorScheme.primary;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -46,10 +49,10 @@ class StatCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                color: accent.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: theme.colorScheme.primary, size: 20),
+              child: Icon(icon, color: accent, size: 20),
             ),
           ],
         ),

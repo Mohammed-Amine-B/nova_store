@@ -37,7 +37,7 @@ class AppTheme {
         destructiveForeground: AppColors.darkDestructiveForeground,
         border: AppColors.darkBorder,
       );
-
+      
   static ThemeData _build({
     required Brightness brightness,
     required Color background,
