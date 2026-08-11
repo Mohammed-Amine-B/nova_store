@@ -438,48 +438,70 @@ class _AddStockDialogState extends State<_AddStockDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add Stock'),
+      contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xFF16A34A).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.add_box_outlined, color: Color(0xFF16A34A), size: 22),
+          ),
+          const SizedBox(height: 14),
+          Text('Add Stock', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
       content: SizedBox(
         width: 360,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: _quantityController,
-              decoration: const InputDecoration(labelText: 'Quantity'),
-              keyboardType: TextInputType.number,
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _quantityController,
+                    decoration: const InputDecoration(labelText: 'Quantity', border: OutlineInputBorder()),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _buyPriceController,
+                    decoration: const InputDecoration(labelText: 'Buy Price', border: OutlineInputBorder()),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _buyPriceController,
-              decoration: const InputDecoration(labelText: 'Buy Price'),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             TextField(
               controller: _sellingPriceController,
-              decoration: const InputDecoration(labelText: 'Selling Price'),
+              decoration: const InputDecoration(labelText: 'Selling Price', border: OutlineInputBorder()),
               keyboardType: TextInputType.number,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             InkWell(
               onTap: _pickDate,
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Purchase Date'),
+                decoration: const InputDecoration(labelText: 'Purchase Date', border: OutlineInputBorder()),
                 child: Text(
-                  '${_purchaseDate.year}-${_purchaseDate.month.toString().padLeft(2, '0')}-${_purchaseDate.day.toString().padLeft(2, '0')}',
-                ),
+                    '${_purchaseDate.year}-${_purchaseDate.month.toString().padLeft(2, '0')}-${_purchaseDate.day.toString().padLeft(2, '0')}'),
               ),
             ),
           ],
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
-        ),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
         FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
           onPressed: _saving ? null : _save,
           child: const Text('Add Stock'),
         ),

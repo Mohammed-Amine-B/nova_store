@@ -69,49 +69,74 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.editing == null ? 'Add Product' : 'Edit Product'),
+      contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.primary, size: 22),
+          ),
+          const SizedBox(height: 14),
+          Text(widget.editing == null ? 'Add Product' : 'Edit Product',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
       content: SizedBox(
-        width: 360,
+        width: 380,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Name'),
+              decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
               onChanged: _onNameChanged,
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _codeController,
-              decoration: const InputDecoration(labelText: 'Code'),
-              onChanged: (_) => _codeManuallyEdited = true,
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _codeController,
+                    decoration: const InputDecoration(labelText: 'Code', border: OutlineInputBorder()),
+                    onChanged: (_) => _codeManuallyEdited = true,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _barcodeController,
+                    decoration: const InputDecoration(labelText: 'Barcode (optional)', border: OutlineInputBorder()),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             DropdownButtonFormField<int?>(
               initialValue: _categoryId,
-              decoration: const InputDecoration(labelText: 'Category (optional)'),
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Category (optional)', border: OutlineInputBorder()),
               items: [
                 const DropdownMenuItem(value: null, child: Text('None')),
-                ...widget.categories.map(
-                  (c) => DropdownMenuItem(value: c.id, child: Text(c.name)),
-                ),
+                ...widget.categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))),
               ],
               onChanged: (v) => setState(() => _categoryId = v),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _barcodeController,
-              decoration: const InputDecoration(labelText: 'Barcode (optional)'),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             TextField(
               controller: _minStockController,
-              decoration: const InputDecoration(labelText: 'Low stock threshold'),
+              decoration: const InputDecoration(labelText: 'Low stock threshold', border: OutlineInputBorder()),
               keyboardType: TextInputType.number,
             ),
           ],
         ),
       ),
+      actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
         FilledButton(onPressed: _save, child: const Text('Save')),

@@ -6,6 +6,7 @@ class StatCard extends StatelessWidget {
   final String? hint;
   final IconData icon;
   final Color? accentColor;
+  final bool compact;
 
   const StatCard({
     super.key,
@@ -14,6 +15,7 @@ class StatCard extends StatelessWidget {
     this.hint,
     required this.icon,
     this.accentColor,
+    this.compact = false,
   });
 
   @override
@@ -22,37 +24,40 @@ class StatCard extends StatelessWidget {
     final accent = accentColor ?? theme.colorScheme.primary;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(compact ? 14 : 20),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            Container(
+              padding: EdgeInsets.all(compact ? 8 : 10),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(compact ? 8 : 10),
+              ),
+              child: Icon(icon, color: accent, size: compact ? 16 : 20),
+            ),
+            SizedBox(width: compact ? 12 : 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(label, style: theme.textTheme.bodySmall?.copyWith(
+                  Text(label, style: (compact ? theme.textTheme.labelSmall : theme.textTheme.bodySmall)?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   )),
-                  const SizedBox(height: 8),
-                  Text(value, style: theme.textTheme.headlineMedium?.copyWith(
+                  SizedBox(height: compact ? 2 : 8),
+                  Text(value, style: (compact ? theme.textTheme.titleLarge : theme.textTheme.headlineMedium)?.copyWith(
                     fontWeight: FontWeight.w700,
                   )),
                   if (hint != null) ...[
-                    const SizedBox(height: 4),
+                    SizedBox(height: compact ? 1 : 4),
                     Text(hint!, style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: compact ? 11 : null,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                     )),
                   ],
                 ],
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: accent, size: 20),
             ),
           ],
         ),

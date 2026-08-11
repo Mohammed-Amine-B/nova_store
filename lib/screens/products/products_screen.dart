@@ -3,6 +3,7 @@ import '../../data/database/database.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../data/repositories/product_status.dart';
+import '../../widgets/confirm_dialog.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/stat_card.dart';
@@ -94,29 +95,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _confirmDelete(Product product) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove product?'),
-        content: Text(
-          '"${product.name}" will be archived and hidden from the catalogue.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Remove product?',
+      message: '"${product.name}" will be archived and hidden from the catalogue.',
+      confirmLabel: 'Remove',
+      tone: ConfirmTone.destructive,
+      icon: Icons.archive_outlined,
     );
-    if (confirmed == true) {
+    if (confirmed) {
       await _repo.archive(product.id);
       _load();
     }

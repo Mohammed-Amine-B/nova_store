@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/database/database.dart';
 import '../../data/repositories/category_repository.dart';
+import '../../widgets/confirm_dialog.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/panel.dart';
 
@@ -33,12 +34,33 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(editing == null ? 'Add Category' : 'Edit Category'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Name'),
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.category_outlined, color: Theme.of(context).colorScheme.primary, size: 22),
+            ),
+            const SizedBox(height: 14),
+            Text(editing == null ? 'Add Category' : 'Edit Category',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          ],
         ),
+        content: SizedBox(
+          width: 320,
+          child: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Category Name', border: OutlineInputBorder()),
+          ),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           FilledButton(
@@ -64,30 +86,24 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   Future<void> _confirmDelete(Category category) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete category?'),
-        content: Text('Delete "${category.name}"?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Delete category?',
+      message: 'Delete "${category.name}"? This can\'t be undone.',
+      confirmLabel: 'Delete',
+      tone: ConfirmTone.destructive,
+      icon: Icons.delete_outline,
     );
-    if (confirmed != true) return;
-    try {
-      await _repo.delete(category.id);
-      _reload();
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
-        );
+    if (confirmed) {
+      try {
+        await _repo.delete(category.id);
+        _reload();
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+          );
+        }
       }
     }
   }

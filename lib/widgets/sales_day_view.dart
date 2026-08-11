@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../data/database/database.dart';
 import '../data/repositories/sales_repository.dart';
+import 'confirm_dialog.dart';
 import 'stat_card.dart';
 import 'panel.dart';
+import 'metrics_summary_card.dart';
 
 class SalesDayView extends StatefulWidget {
   final AppDatabase db;
@@ -10,7 +12,11 @@ class SalesDayView extends StatefulWidget {
   final String title;
   final String panelTitle;
   final Widget? actions;
-  final Widget? topContent; // e.g. Quick Add bar, only used by Today Sales
+  final Widget? topContent;
+  final bool compact; // opt-in polished styling; false preserves original look
+  final bool showTotalFooter;
+  final bool dividedMetrics; // renders one divided metrics card instead of 3 grid StatCards
+
 
   const SalesDayView({
     super.key,
@@ -20,6 +26,9 @@ class SalesDayView extends StatefulWidget {
     required this.panelTitle,
     this.actions,
     this.topContent,
+    this.compact = false,
+    this.showTotalFooter = false,
+    this.dividedMetrics = false,
   });
 
   @override
@@ -91,14 +100,8 @@ class SalesDayViewState extends State<SalesDayView> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save Changes'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save Changes')),
         ],
       ),
     );
@@ -112,37 +115,21 @@ class SalesDayViewState extends State<SalesDayView> {
       reload();
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.toString())));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
   }
 
   Future<void> _deleteSale(Sale sale) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete sale'),
-        content: const Text(
-          'This sale will be removed and its stock restored.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Delete sale',
+      message: 'This sale will be removed and its stock restored.',
+      confirmLabel: 'Delete',
+      tone: ConfirmTone.destructive,
+      icon: Icons.delete_outline,
     );
-    if (confirmed == true) {
+    if (confirmed) {
       await _repo.deleteSale(sale.id);
       reload();
     }
@@ -151,14 +138,13 @@ class SalesDayViewState extends State<SalesDayView> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    final theme = Theme.of(context);
+    final compact = widget.compact;
 
     final revenue = _sales.fold<int>(0, (sum, s) => sum + s.totalAmount);
     final profit = _sales.fold<int>(0, (sum, s) => sum + s.totalProfit);
-    final items = _itemsBySale.values
-        .expand((i) => i)
-        .fold<int>(0, (sum, i) => sum + i.quantity);
+    final items = _itemsBySale.values.expand((i) => i).fold<int>(0, (sum, i) => sum + i.quantity);
 
-    // Flatten sales -> one row per sale_item, matching the Lovable table (one row per line).
     final rows = <(Sale, SaleItem)>[];
     for (final s in _sales) {
       for (final item in _itemsBySale[s.id] ?? []) {
@@ -171,37 +157,27 @@ class SalesDayViewState extends State<SalesDayView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (widget.topContent != null) widget.topContent!,
-          GridView.count(
-            crossAxisCount: 3,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: 2.4,
-            children: [
-              StatCard(
-                label: 'Revenue',
-                value: '$revenue DA',
-                icon: Icons.account_balance_wallet_outlined,
-                accentColor: const Color(0xFF0E7C7B),
-              ),
-              StatCard(
-                label: 'Profit',
-                value: '$profit DA',
-                hint: 'FIFO batch cost',
-                icon: Icons.trending_up,
-                accentColor: const Color(0xFF16A34A),
-              ),
-              StatCard(
-                label: 'Sold Items',
-                value: '$items',
-                hint: '${_sales.length} sales',
-                icon: Icons.inventory_2_outlined,
-                accentColor: const Color(0xFFF2A93B),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
+          if (widget.dividedMetrics)
+            MetricsSummaryCard(items: [
+              MetricItem(label: 'Revenue', value: '$revenue DA', hint: '(${_sales.length} sales)', valueColor: const Color(0xFF0E7C7B)),
+              MetricItem(label: 'Profit', value: '$profit DA', hint: 'FIFO', valueColor: const Color(0xFF16A34A)),
+              MetricItem(label: 'Sold Items', value: '$items', hint: '(${_sales.length} sales)', valueColor: const Color(0xFFF2994A)),
+            ])
+          else
+            GridView.count(
+              crossAxisCount: 3,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: compact ? 12 : 16,
+              crossAxisSpacing: compact ? 12 : 16,
+              childAspectRatio: compact ? 3.3 : 2.4,
+              children: [
+                StatCard(label: 'Revenue', value: '$revenue DA', icon: Icons.account_balance_wallet_outlined, accentColor: const Color(0xFF0E7C7B), compact: compact),
+                StatCard(label: 'Profit', value: '$profit DA', hint: 'FIFO batch cost', icon: Icons.trending_up, accentColor: const Color(0xFF16A34A), compact: compact),
+                StatCard(label: 'Sold Items', value: '$items', hint: '${_sales.length} sales', icon: Icons.inventory_2_outlined, accentColor: const Color(0xFFF2A93B), compact: compact),
+              ],
+            ),
+          SizedBox(height: compact ? 16 : 20),
           Panel(
             title: widget.panelTitle,
             description: '${_sales.length} transactions',
@@ -211,69 +187,89 @@ class SalesDayViewState extends State<SalesDayView> {
                     padding: EdgeInsets.all(32),
                     child: Text('No sales recorded on this day.'),
                   )
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      return SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minWidth: constraints.maxWidth,
-                          ),
-                          child: DataTable(
-                            columns: const [
-                              DataColumn(label: Text('Product')),
-                              DataColumn(
-                                label: Text('Quantity'),
-                                numeric: true,
-                              ),
-                              DataColumn(
-                                label: Text('Unit Price'),
-                                numeric: true,
-                              ),
-                              DataColumn(label: Text('Total'), numeric: true),
-                              DataColumn(label: Text('Actions')),
-                            ],
-                            rows: rows.map((pair) {
-                              final sale = pair.$1;
-                              final item = pair.$2;
-                              return DataRow(
-                                cells: [
-                                  DataCell(Text(_productName(item.productId))),
-                                  DataCell(Text('${item.quantity}')),
-                                  DataCell(Text('${item.unitPrice} DA')),
-                                  DataCell(
-                                    Text(
-                                      '${item.quantity * item.unitPrice} DA',
-                                    ),
-                                  ),
-                                  DataCell(
-                                    Row(
+                : Column(
+                    children: [
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                              child: DataTable(
+                                headingRowColor: compact
+                                    ? WidgetStateProperty.all(theme.colorScheme.primary.withValues(alpha: 0.05))
+                                    : null,
+                                headingRowHeight: compact ? 40 : null,
+                                dataRowMinHeight: compact ? 44 : null,
+                                dataRowMaxHeight: compact ? 48 : null,
+                                dataRowColor: compact
+                                    ? WidgetStateProperty.resolveWith((states) {
+                                        if (states.contains(WidgetState.hovered)) {
+                                          return theme.colorScheme.primary.withValues(alpha: 0.03);
+                                        }
+                                        return null;
+                                      })
+                                    : null,
+                                columns: const [
+                                  DataColumn(label: Text('Product')),
+                                  DataColumn(label: Text('Quantity'), numeric: true),
+                                  DataColumn(label: Text('Unit Price'), numeric: true),
+                                  DataColumn(label: Text('Total'), numeric: true),
+                                  DataColumn(label: Text('Actions')),
+                                ],
+                                rows: rows.map((pair) {
+                                  final sale = pair.$1;
+                                  final item = pair.$2;
+                                  return DataRow(cells: [
+                                    DataCell(Text(_productName(item.productId),
+                                        style: TextStyle(fontWeight: compact ? FontWeight.w600 : FontWeight.normal))),
+                                    DataCell(Text('${item.quantity}',
+                                        style: compact ? TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)) : null)),
+                                    DataCell(Text('${item.unitPrice} DA',
+                                        style: compact ? TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)) : null)),
+                                    DataCell(Text('${item.quantity * item.unitPrice} DA',
+                                        style: const TextStyle(fontWeight: FontWeight.w700))),
+                                    DataCell(Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         IconButton(
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 18,
-                                          ),
+                                          icon: const Icon(Icons.edit_outlined, size: 18),
                                           onPressed: () => _editItem(item),
                                         ),
                                         IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            size: 18,
-                                          ),
+                                          icon: Icon(Icons.delete_outline, size: 18,
+                                              color: compact ? theme.colorScheme.error : null),
                                           onPressed: () => _deleteSale(sale),
                                         ),
                                       ],
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }).toList(),
+                                    )),
+                                  ]);
+                                }).toList(),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (widget.showTotalFooter) ...[
+                        Divider(height: 1, color: theme.dividerColor),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Text('Total', style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                              )),
+                              const SizedBox(width: 12),
+                              Text('$revenue DA', style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF0E7C7B),
+                              )),
+                            ],
                           ),
                         ),
-                      );
-                    },
+                      ],
+                    ],
                   ),
           ),
         ],
