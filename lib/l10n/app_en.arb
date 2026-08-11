@@ -154,5 +154,10 @@
   "themeSystem": "System",
   "languagePanel": "Language",
   "languagePanelDesc": "Choose the app language",
-  "savedLabel": "Saved"
+  "savedLabel": "Saved",
+
+  "viewArchived": "View Archived",
+"viewActive": "View Active",
+"restoreAction": "Restore",
+"statusArchived": "Archived"
 }

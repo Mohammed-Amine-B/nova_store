@@ -368,7 +368,7 @@ class _QuickAddSaleBarState extends State<QuickAddSaleBar> {
                         border: Border.all(color: theme.dividerColor),
                       ),
                       child: Text(
-                        'Ctrl+K',
+                        'Ctrl+F',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onSurface.withValues(
                             alpha: 0.5,

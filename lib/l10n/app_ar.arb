@@ -142,5 +142,10 @@
   "themeSystem": "تلقائي",
   "languagePanel": "اللغة",
   "languagePanelDesc": "اختر لغة التطبيق",
-  "savedLabel": "تم الحفظ"
+  "savedLabel": "تم الحفظ",
+
+  "viewArchived": "عرض المؤرشف",
+"viewActive": "عرض النشط",
+"restoreAction": "استعادة",
+"statusArchived": "مؤرشف"
 }

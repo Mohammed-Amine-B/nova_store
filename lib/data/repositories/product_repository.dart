@@ -178,4 +178,13 @@ class ProductRepository {
           ));
     });
   }
+
+  Future<List<Product>> getArchived() async {
+    return (db.select(db.products)..where((p) => p.isArchived.equals(true))).get();
+  }
+
+  Future<void> unarchive(int id) async {
+    await (db.update(db.products)..where((p) => p.id.equals(id)))
+        .write(const ProductsCompanion(isArchived: Value(false)));
+  }
 }

@@ -6,6 +6,9 @@ import '../../data/repositories/product_status.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/status_badge.dart';
+import '../../data/repositories/category_repository.dart';
+import '../../widgets/confirm_dialog.dart';
+import 'product_form_dialog.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final AppDatabase db;
@@ -24,6 +27,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   late final ProductRepository _repo = ProductRepository(widget.db);
   late final CategoryRepository _categoryRepo = CategoryRepository(widget.db);
 
+  List<Category> _categories = [];
+
+
   Product? _product;
   List<ProductBatche> _batches = [];
   String _categoryName = '—';
@@ -38,27 +44,56 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Future<void> _load() async {
     final product = await _repo.getById(widget.productId);
     final batches = await _repo.getBatches(widget.productId);
+    final categoriesWithCounts = await _categoryRepo.getAllWithCounts();
+    final categories = categoriesWithCounts.map((c) => c.category).toList();
+
     String categoryName = '—';
     if (product?.categoryId != null) {
-      final categories = await _categoryRepo.getAllWithCounts();
       categoryName = categories
           .firstWhere(
-            (c) => c.category.id == product!.categoryId,
-            orElse: () => CategoryWithCount(
-              Category(id: -1, name: '—', createdAt: DateTime.now()),
-              0,
-            ),
+            (c) => c.id == product!.categoryId,
+            orElse: () => Category(id: -1, name: '—', createdAt: DateTime.now()),
           )
-          .category
           .name;
     }
+
     if (!mounted) return;
     setState(() {
       _product = product;
       _batches = batches;
       _categoryName = categoryName;
+      _categories = categories;
       _loading = false;
     });
+  }
+
+  Future<void> _editProduct() async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => ProductFormDialog(repo: _repo, categories: _categories, editing: _product),
+    );
+    if (saved == true) _load();
+  }
+
+  Future<void> _deleteProduct() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: l10n.removeProductTitle,
+      message: l10n.removeProductMessage(_product!.name),
+      confirmLabel: l10n.removeAction,
+      tone: ConfirmTone.destructive,
+      icon: Icons.archive_outlined,
+    );
+    if (confirmed) {
+      await _repo.archive(_product!.id);
+      if (mounted) Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _restoreProduct() async {
+    await _repo.unarchive(_product!.id);
+    _load();
   }
 
   Future<void> _openAddStock() async {
@@ -300,6 +335,33 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             icon: const Icon(Icons.history),
                             label: Text(l10n.viewStockMovements),
                           ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _editProduct,
+                            icon: const Icon(Icons.edit_outlined, color: Color(0xFFF2A93B)),
+                            label: Text(l10n.editProduct, style: const TextStyle(color: Color(0xFFF2A93B))),
+                            style: OutlinedButton.styleFrom(side: const BorderSide(color: Color(0xFFF2A93B))),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: product.isArchived
+                              ? OutlinedButton.icon(
+                                  onPressed: _restoreProduct,
+                                  icon: const Icon(Icons.restore, color: Color(0xFF16A34A)),
+                                  label: Text(l10n.restoreAction, style: const TextStyle(color: Color(0xFF16A34A))),
+                                  style: OutlinedButton.styleFrom(side: const BorderSide(color: Color(0xFF16A34A))),
+                                )
+                              : OutlinedButton.icon(
+                                  onPressed: _deleteProduct,
+                                  icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+                                  label: Text(l10n.delete, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                                  style: OutlinedButton.styleFrom(side: BorderSide(color: Theme.of(context).colorScheme.error)),
+                                ),
                         ),
                       ],
                     ),

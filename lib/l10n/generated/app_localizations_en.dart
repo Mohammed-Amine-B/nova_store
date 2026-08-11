@@ -435,4 +435,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedLabel => 'Saved';
+
+  @override
+  String get viewArchived => 'View Archived';
+
+  @override
+  String get viewActive => 'View Active';
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String get statusArchived => 'Archived';
 }

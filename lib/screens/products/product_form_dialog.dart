@@ -39,8 +39,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   void initState() {
     super.initState();
     _categoryId = widget.editing?.categoryId;
-    _codeManuallyEdited =
-        widget.editing != null; // don't auto-overwrite code when editing
+    _codeManuallyEdited = widget.editing != null;
   }
 
   Future<void> _onNameChanged(String name) async {

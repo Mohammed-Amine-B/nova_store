@@ -4,7 +4,6 @@ import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../data/repositories/product_status.dart';
 import '../../l10n/generated/app_localizations.dart';
-import '../../widgets/confirm_dialog.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/stat_card.dart';
@@ -26,6 +25,7 @@ class ProductsScreen extends StatefulWidget {
 class _ProductsScreenState extends State<ProductsScreen> {
   late final ProductRepository _repo = ProductRepository(widget.db);
   late final CategoryRepository _categoryRepo = CategoryRepository(widget.db);
+  bool _showingArchived = false;
 
   List<Product> _all = [];
   List<Category> _categories = [];
@@ -43,7 +43,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _load() async {
-    final all = await _repo.getAllActive();
+    final all = _showingArchived ? await _repo.getArchived() : await _repo.getAllActive();
     final cats = await _categoryRepo.getAllWithCounts();
     final stockValue = await _repo.stockValueAtBuyPrice();
     if (!mounted) return;
@@ -53,6 +53,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
       _stockValue = stockValue;
       _loading = false;
     });
+  }
+
+  void _toggleArchivedView() {
+    setState(() {
+      _showingArchived = !_showingArchived;
+      _loading = true;
+    });
+    _load();
+  }
+
+  Future<void> _restoreProduct(Product product) async {
+    await _repo.unarchive(product.id);
+    _load();
   }
 
   List<Product> get _filtered {
@@ -65,13 +78,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
             (p.barcode ?? '').toLowerCase().contains(q);
         if (!matches) return false;
       }
-      if (_categoryFilter != null && p.categoryId != _categoryFilter)
+      if (_categoryFilter != null && p.categoryId != _categoryFilter) {
         return false;
+      }
       final status = statusOf(p);
-      if (_stockFilter == StockFilter.low && status != ProductStatus.lowStock)
+      if (_stockFilter == StockFilter.low && status != ProductStatus.lowStock) {
         return false;
-      if (_stockFilter == StockFilter.out && status != ProductStatus.outOfStock)
+      }
+      if (_stockFilter == StockFilter.out && status != ProductStatus.outOfStock) {
         return false;
+      }
       return true;
     }).toList();
   }
@@ -93,22 +109,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
       ),
     );
     if (saved == true) _load();
-  }
-
-  Future<void> _confirmDelete(Product product) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await ConfirmDialog.show(
-      context,
-      title: l10n.removeProductTitle,
-      message: l10n.removeProductMessage(product.name),
-      confirmLabel: l10n.removeAction,
-      tone: ConfirmTone.destructive,
-      icon: Icons.archive_outlined,
-    );
-    if (confirmed) {
-      await _repo.archive(product.id);
-      _load();
-    }
   }
 
   Future<void> _openDetail(Product product) async {
@@ -135,10 +135,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
           PageHeader(
             title: l10n.productsTitle,
             subtitle: l10n.productsSubtitle,
-            actions: FilledButton.icon(
-              onPressed: () => _openAddDialog(),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.addProduct),
+            actions: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _toggleArchivedView,
+                  icon: Icon(_showingArchived ? Icons.inventory_2_outlined : Icons.archive_outlined, size: 18),
+                  label: Text(_showingArchived ? l10n.viewActive : l10n.viewArchived),
+                ),
+                const SizedBox(width: 12),
+                FilledButton.icon(
+                  onPressed: () => _openAddDialog(),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.addProduct),
+                ),
+              ],
             ),
           ),
           GridView.count(
@@ -197,7 +208,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   child: DropdownButtonFormField<int?>(
                     initialValue: _categoryFilter,
                     isDense: true,
-                    isExpanded: true, // <-- add this, fixes the overflow
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       isDense: true,
                       border: OutlineInputBorder(),
@@ -215,28 +226,28 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     onChanged: (v) => setState(() => _categoryFilter = v),
                   ),
                 ),
-                SegmentedButton<StockFilter>(
-                  segments: [
-                    ButtonSegment(
-                      value: StockFilter.all,
-                      label: Text(l10n.filterAll),
-                    ),
-                    ButtonSegment(
-                      value: StockFilter.low,
-                      label: Text(l10n.filterLowStock),
-                    ),
-                    ButtonSegment(
-                      value: StockFilter.out,
-                      label: Text(l10n.filterOutOfStock),
-                    ),
-                  ],
-                  selected: {_stockFilter},
-                  onSelectionChanged: (s) =>
-                      setState(() => _stockFilter = s.first),
-                ),
+                if (!_showingArchived)
+                  SegmentedButton<StockFilter>(
+                    segments: [
+                      ButtonSegment(
+                        value: StockFilter.all,
+                        label: Text(l10n.filterAll),
+                      ),
+                      ButtonSegment(
+                        value: StockFilter.low,
+                        label: Text(l10n.filterLowStock),
+                      ),
+                      ButtonSegment(
+                        value: StockFilter.out,
+                        label: Text(l10n.filterOutOfStock),
+                      ),
+                    ],
+                    selected: {_stockFilter},
+                    onSelectionChanged: (s) =>
+                        setState(() => _stockFilter = s.first),
+                  ),
               ],
             ),
-
             child: rows.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.all(32),
@@ -251,6 +262,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             minWidth: constraints.maxWidth,
                           ),
                           child: DataTable(
+                            showCheckboxColumn: false,
                             headingRowColor: WidgetStateProperty.all(
                               Theme.of(
                                 context,
@@ -283,7 +295,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 numeric: true,
                               ),
                               DataColumn(label: Text(l10n.colStatus)),
-                              DataColumn(label: Text(l10n.colActions)),
+                              if (_showingArchived)
+                                DataColumn(label: Text(l10n.restoreAction)),
                             ],
                             rows: rows.map((p) {
                               final status = statusOf(p);
@@ -310,40 +323,38 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               final avatarColor = colorForCategory(p.name);
 
                               return DataRow(
+                                onSelectChanged: (_) => _openDetail(p),
                                 cells: [
                                   DataCell(
-                                    InkWell(
-                                      onTap: () => _openDetail(p),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: avatarColor
-                                                .withValues(alpha: 0.15),
-                                            child: Text(
-                                              p.name.isNotEmpty
-                                                  ? p.name[0].toUpperCase()
-                                                  : '?',
-                                              style: TextStyle(
-                                                color: avatarColor,
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Text(
-                                            p.name,
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 15,
+                                          backgroundColor: avatarColor
+                                              .withValues(alpha: 0.15),
+                                          child: Text(
+                                            p.name.isNotEmpty
+                                                ? p.name[0].toUpperCase()
+                                                : '?',
                                             style: TextStyle(
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.primary,
-                                              fontWeight: FontWeight.w600,
+                                              color: avatarColor,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13,
                                             ),
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          p.name,
+                                          style: TextStyle(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   DataCell(Text(p.barcode ?? '—')),
@@ -373,43 +384,24 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                     ),
                                   ),
                                   DataCell(
-                                    StatusBadge(
-                                      label: statusLabel(status, l10n),
-                                      tone: tone,
-                                    ),
+                                    _showingArchived
+                                        ? StatusBadge(
+                                            label: l10n.statusArchived,
+                                            tone: BadgeTone.neutral,
+                                          )
+                                        : StatusBadge(
+                                            label: statusLabel(status, l10n),
+                                            tone: tone,
+                                          ),
                                   ),
-                                  DataCell(
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.visibility_outlined,
-                                            size: 18,
-                                          ),
-                                          color: const Color(0xFF0E7C7B),
-                                          onPressed: () => _openDetail(p),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 18,
-                                          ),
-                                          color: const Color(0xFFF2A93B),
-                                          onPressed: () =>
-                                              _openAddDialog(editing: p),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            size: 18,
-                                          ),
-                                          color: const Color(0xFFE4572E),
-                                          onPressed: () => _confirmDelete(p),
-                                        ),
-                                      ],
+                                  if (_showingArchived)
+                                    DataCell(
+                                      TextButton.icon(
+                                        onPressed: () => _restoreProduct(p),
+                                        icon: const Icon(Icons.restore, size: 16),
+                                        label: Text(l10n.restoreAction),
+                                      ),
                                     ),
-                                  ),
                                 ],
                               );
                             }).toList(),

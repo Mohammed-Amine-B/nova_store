@@ -435,4 +435,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get savedLabel => 'تم الحفظ';
+
+  @override
+  String get viewArchived => 'عرض المؤرشف';
+
+  @override
+  String get viewActive => 'عرض النشط';
+
+  @override
+  String get restoreAction => 'استعادة';
+
+  @override
+  String get statusArchived => 'مؤرشف';
 }

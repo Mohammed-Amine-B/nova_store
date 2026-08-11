@@ -903,6 +903,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved'**
   String get savedLabel;
+
+  /// No description provided for @viewArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'View Archived'**
+  String get viewArchived;
+
+  /// No description provided for @viewActive.
+  ///
+  /// In en, this message translates to:
+  /// **'View Active'**
+  String get viewActive;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// No description provided for @statusArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get statusArchived;
 }
 
 class _AppLocalizationsDelegate

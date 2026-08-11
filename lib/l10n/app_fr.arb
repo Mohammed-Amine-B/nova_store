@@ -26,6 +26,8 @@
   "noLowStockProducts": "Aucun produit en stock faible",
   "unitsLeft": "{count} restants",
 
+  
+
   "productsTitle": "Produits",
   "productsSubtitle": "Votre catalogue complet",
   "addProduct": "Ajouter un produit",
@@ -142,5 +144,10 @@
   "themeSystem": "Système",
   "languagePanel": "Langue",
   "languagePanelDesc": "Choisissez la langue de l'application",
-  "savedLabel": "Enregistré"
+  "savedLabel": "Enregistré",
+
+  "viewArchived": "Voir les archivés",
+"viewActive": "Voir les actifs",
+"restoreAction": "Restaurer",
+"statusArchived": "Archivé"
 }

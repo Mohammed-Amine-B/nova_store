@@ -29,58 +29,56 @@ class _TodaySalesScreenState extends State<TodaySalesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return CallbackShortcuts(
-      bindings: {
-        LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyK): () {
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.keyF &&
+            HardwareKeyboard.instance.isControlPressed) {
           _searchFocusNode.requestFocus();
-        },
+          return KeyEventResult.handled;
+        }
+        return KeyEventResult.ignored;
       },
-      child: Focus(
-        autofocus: true,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PageHeader(
-                title: l10n.todaySalesTitle,
-                subtitle: DateFormat(
-                  'EEEE, MMMM d',
-                  Localizations.localeOf(context).toString(),
-                ).format(_today),
-              ),
-
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 4,
-                    child: QuickAddSaleBar(
-                      db: widget.db,
-                      date: _today,
-                      focusNode: _searchFocusNode,
-                      minimalHeader: true,
-                      label: l10n.addProductLabel,
-                      onAdded: () => _viewKey.currentState?.reload(),
-                    ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PageHeader(
+              title: l10n.todaySalesTitle,
+              subtitle: DateFormat('EEEE, MMMM d', Localizations.localeOf(context).toString()).format(_today),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 4,
+                  child: QuickAddSaleBar(
+                    db: widget.db,
+                    date: _today,
+                    focusNode: _searchFocusNode,
+                    minimalHeader: true,
+                    label: l10n.addProductLabel,
+                    onAdded: () => _viewKey.currentState?.reload(),
                   ),
-                  const SizedBox(width: 24),
-                  Expanded(
-                    flex: 8,
-                    child: SalesDayView(
-                      key: _viewKey,
-                      db: widget.db,
-                      date: _today,
-                      title: '',
-                      panelTitle: l10n.salesTodayPanel,
-                      compact: true,
-                      dividedMetrics: true,
-                      showTotalFooter: true,
-                    ),
+                ),
+                const SizedBox(width: 24),
+                Expanded(
+                  flex: 8,
+                  child: SalesDayView(
+                    key: _viewKey,
+                    db: widget.db,
+                    date: _today,
+                    title: '',
+                    panelTitle: l10n.salesTodayPanel,
+                    compact: true,
+                    dividedMetrics: true,
+                    showTotalFooter: true,
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

@@ -438,4 +438,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get savedLabel => 'Enregistré';
+
+  @override
+  String get viewArchived => 'Voir les archivés';
+
+  @override
+  String get viewActive => 'Voir les actifs';
+
+  @override
+  String get restoreAction => 'Restaurer';
+
+  @override
+  String get statusArchived => 'Archivé';
 }
