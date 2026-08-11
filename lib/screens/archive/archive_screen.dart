@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/database/database.dart';
 import '../../data/repositories/sales_repository.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/panel.dart';
 import 'sales_day_detail_screen.dart';
@@ -50,18 +51,22 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
         if (!snapshot.hasData)
           return const Center(child: CircularProgressIndicator());
         final days = snapshot.data!;
+        final l10n = AppLocalizations.of(context)!;
         return SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const PageHeader(title: 'Archive', subtitle: 'Past trading days'),
+              PageHeader(
+                title: l10n.archiveTitle,
+                subtitle: l10n.archiveSubtitle,
+              ),
               Panel(
-                title: 'Sales History',
-                description: '${days.length} days recorded',
+                title: l10n.salesHistoryPanel,
+                description: l10n.daysRecorded(days.length),
                 child: days.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(32),
-                        child: Text('No archived days yet.'),
+                    ? Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(l10n.noArchivedDaysYet),
                       )
                     : LayoutBuilder(
                         builder: (context, constraints) {
@@ -73,21 +78,21 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                               ),
                               child: DataTable(
                                 showCheckboxColumn: false,
-                                columns: const [
-                                  DataColumn(label: Text('Date')),
+                                columns: [
+                                  DataColumn(label: Text(l10n.colDate)),
                                   DataColumn(
-                                    label: Text('Revenue'),
+                                    label: Text(l10n.statRevenue),
                                     numeric: true,
                                   ),
                                   DataColumn(
-                                    label: Text('Profit'),
+                                    label: Text(l10n.statProfit),
                                     numeric: true,
                                   ),
                                   DataColumn(
-                                    label: Text('Sales Count'),
+                                    label: Text(l10n.colSalesCount),
                                     numeric: true,
                                   ),
-                                  DataColumn(label: Text('')),
+                                  const DataColumn(label: Text('')),
                                 ],
                                 rows: days.map((d) {
                                   return DataRow(
@@ -111,7 +116,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                                             Icons.chevron_right,
                                             size: 16,
                                           ),
-                                          label: const Text('Open'),
+                                          label: Text(l10n.openAction),
                                         ),
                                       ),
                                     ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../data/database/database.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/sales_day_view.dart';
 import '../../widgets/quick_add_sale_bar.dart';
@@ -27,6 +28,7 @@ class _TodaySalesScreenState extends State<TodaySalesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return CallbackShortcuts(
       bindings: {
         LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyK): () {
@@ -40,41 +42,43 @@ class _TodaySalesScreenState extends State<TodaySalesScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               PageHeader(
-                title: 'Today Sales',
-                subtitle: DateFormat('EEEE, MMMM d').format(_today),
+                title: l10n.todaySalesTitle,
+                subtitle: DateFormat(
+                  'EEEE, MMMM d',
+                  Localizations.localeOf(context).toString(),
+                ).format(_today),
               ),
-              
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: QuickAddSaleBar(
-                        db: widget.db,
-                        date: _today,
-                        focusNode: _searchFocusNode,
-                        minimalHeader: true,
-                        label: 'Add Product',
-                        onAdded: () => _viewKey.currentState?.reload(),
-                      ),
+
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: QuickAddSaleBar(
+                      db: widget.db,
+                      date: _today,
+                      focusNode: _searchFocusNode,
+                      minimalHeader: true,
+                      label: l10n.addProductLabel,
+                      onAdded: () => _viewKey.currentState?.reload(),
                     ),
-                    const SizedBox(width: 24),
-                    Expanded(
-                      flex: 8,
-                      child: SalesDayView(
-                        key: _viewKey,
-                        db: widget.db,
-                        date: _today,
-                        title: '',
-                        panelTitle: 'Sales Today',
-                        compact: true,
-                        dividedMetrics: true,
-                        showTotalFooter: true,
-                      ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 8,
+                    child: SalesDayView(
+                      key: _viewKey,
+                      db: widget.db,
+                      date: _today,
+                      title: '',
+                      panelTitle: l10n.salesTodayPanel,
+                      compact: true,
+                      dividedMetrics: true,
+                      showTotalFooter: true,
                     ),
-                  ],
-                ),
-              
+                  ),
+                ],
+              ),
             ],
           ),
         ),

@@ -3,6 +3,7 @@ import '../../data/database/database.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../data/repositories/product_status.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/panel.dart';
@@ -95,11 +96,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _confirmDelete(Product product) async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Remove product?',
-      message: '"${product.name}" will be archived and hidden from the catalogue.',
-      confirmLabel: 'Remove',
+      title: l10n.removeProductTitle,
+      message: l10n.removeProductMessage(product.name),
+      confirmLabel: l10n.removeAction,
       tone: ConfirmTone.destructive,
       icon: Icons.archive_outlined,
     );
@@ -122,6 +124,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    final l10n = AppLocalizations.of(context)!;
     final rows = _filtered;
     final totalUnits = _all.fold<int>(0, (sum, p) => sum + p.stockQuantity);
 
@@ -130,12 +133,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PageHeader(
-            title: 'Products',
-            subtitle: 'Your full shop catalogue',
+            title: l10n.productsTitle,
+            subtitle: l10n.productsSubtitle,
             actions: FilledButton.icon(
               onPressed: () => _openAddDialog(),
               icon: const Icon(Icons.add),
-              label: const Text('Add Product'),
+              label: Text(l10n.addProduct),
             ),
           ),
           GridView.count(
@@ -146,15 +149,31 @@ class _ProductsScreenState extends State<ProductsScreen> {
             crossAxisSpacing: 16,
             childAspectRatio: 2.2,
             children: [
-              StatCard(label: 'Total Products', value: '${_all.length}', icon: Icons.inventory_2_outlined, accentColor: const Color(0xFF0E7C7B)),
-StatCard(label: 'Total Units In Stock', value: '$totalUnits', icon: Icons.widgets_outlined, accentColor: const Color(0xFFF2A93B)),
-StatCard(label: 'Stock Value', value: '$_stockValue DA', hint: 'At buy price', icon: Icons.account_balance_wallet_outlined, accentColor: const Color(0xFF16A34A)),
+              StatCard(
+                label: l10n.statTotalProducts,
+                value: '${_all.length}',
+                icon: Icons.inventory_2_outlined,
+                accentColor: const Color(0xFF0E7C7B),
+              ),
+              StatCard(
+                label: l10n.statTotalUnits,
+                value: '$totalUnits',
+                icon: Icons.widgets_outlined,
+                accentColor: const Color(0xFFF2A93B),
+              ),
+              StatCard(
+                label: l10n.statStockValue,
+                value: '$_stockValue DA',
+                hint: l10n.atBuyPrice,
+                icon: Icons.account_balance_wallet_outlined,
+                accentColor: const Color(0xFF16A34A),
+              ),
             ],
           ),
           const SizedBox(height: 24),
           Panel(
-            title: 'All Products',
-            description: '${rows.length} of ${_all.length} shown',
+            title: l10n.allProductsPanel,
+            description: l10n.shownOfTotal(rows.length, _all.length),
             actions: Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -164,11 +183,11 @@ StatCard(label: 'Stock Value', value: '$_stockValue DA', hint: 'At buy price', i
                   width: 220,
                   child: TextField(
                     controller: _searchController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       isDense: true,
-                      prefixIcon: Icon(Icons.search, size: 18),
-                      hintText: 'Search name, code, or barcode',
-                      border: OutlineInputBorder(),
+                      prefixIcon: const Icon(Icons.search, size: 18),
+                      hintText: l10n.searchProductsHint,
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -184,9 +203,9 @@ StatCard(label: 'Stock Value', value: '$_stockValue DA', hint: 'At buy price', i
                       border: OutlineInputBorder(),
                     ),
                     items: [
-                      const DropdownMenuItem(
+                      DropdownMenuItem(
                         value: null,
-                        child: Text('All categories'),
+                        child: Text(l10n.allCategories),
                       ),
                       ..._categories.map(
                         (c) =>
@@ -197,15 +216,18 @@ StatCard(label: 'Stock Value', value: '$_stockValue DA', hint: 'At buy price', i
                   ),
                 ),
                 SegmentedButton<StockFilter>(
-                  segments: const [
-                    ButtonSegment(value: StockFilter.all, label: Text('All')),
+                  segments: [
+                    ButtonSegment(
+                      value: StockFilter.all,
+                      label: Text(l10n.filterAll),
+                    ),
                     ButtonSegment(
                       value: StockFilter.low,
-                      label: Text('Low Stock'),
+                      label: Text(l10n.filterLowStock),
                     ),
                     ButtonSegment(
                       value: StockFilter.out,
-                      label: Text('Out of Stock'),
+                      label: Text(l10n.filterOutOfStock),
                     ),
                   ],
                   selected: {_stockFilter},
@@ -214,183 +236,188 @@ StatCard(label: 'Stock Value', value: '$_stockValue DA', hint: 'At buy price', i
                 ),
               ],
             ),
-            
-child: rows.isEmpty
-    ? const Padding(
-        padding: EdgeInsets.all(32),
-        child: Text('No products match your filters.'),
-      )
-    : LayoutBuilder(
-        builder: (context, constraints) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: constraints.maxWidth,
-              ),
-              child: DataTable(
-                headingRowColor: WidgetStateProperty.all(
-                  Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withValues(alpha: 0.06),
-                ),
-                dataRowColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.hovered)) {
-                    return Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.04);
-                  }
-                  return null;
-                }),
-                columnSpacing: 28,
-                horizontalMargin: 20,
-                dataRowMinHeight: 56,
-                dataRowMaxHeight: 64,
-                columns: const [
-                  DataColumn(label: Text('Product Name')),
-                  DataColumn(label: Text('Barcode')),
-                  DataColumn(label: Text('Category')),
-                  DataColumn(
-                    label: Text('Selling Price'),
-                    numeric: true,
-                  ),
-                  DataColumn(
-                    label: Text('Current Stock'),
-                    numeric: true,
-                  ),
-                  DataColumn(label: Text('Status')),
-                  DataColumn(label: Text('Actions')),
-                ],
-                rows: rows.map((p) {
-                  final status = statusOf(p);
 
-                  final tone = switch (status) {
-                    ProductStatus.inStock => BadgeTone.success,
-                    ProductStatus.lowStock => BadgeTone.warning,
-                    ProductStatus.outOfStock => BadgeTone.destructive,
-                  };
-
-                  final stockColor = switch (status) {
-                    ProductStatus.inStock => const Color(0xFF16A34A),
-                    ProductStatus.lowStock => const Color(0xFFF2994A),
-                    ProductStatus.outOfStock => const Color(0xFFE4572E),
-                  };
-
-                  final avatarColor = colorForCategory(p.name);
-
-                  return DataRow(
-                    cells: [
-                      DataCell(
-                        InkWell(
-                          onTap: () => _openDetail(p),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CircleAvatar(
-                                radius: 15,
-                                backgroundColor:
-                                    avatarColor.withValues(alpha: 0.15),
-                                child: Text(
-                                  p.name.isNotEmpty
-                                      ? p.name[0].toUpperCase()
-                                      : '?',
-                                  style: TextStyle(
-                                    color: avatarColor,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                  ),
-                                ),
+            child: rows.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(l10n.noProductsMatch),
+                  )
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: constraints.maxWidth,
+                          ),
+                          child: DataTable(
+                            headingRowColor: WidgetStateProperty.all(
+                              Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.06),
+                            ),
+                            dataRowColor: WidgetStateProperty.resolveWith((
+                              states,
+                            ) {
+                              if (states.contains(WidgetState.hovered)) {
+                                return Theme.of(
+                                  context,
+                                ).colorScheme.primary.withValues(alpha: 0.04);
+                              }
+                              return null;
+                            }),
+                            columnSpacing: 28,
+                            horizontalMargin: 20,
+                            dataRowMinHeight: 56,
+                            dataRowMaxHeight: 64,
+                            columns: [
+                              DataColumn(label: Text(l10n.colProductName)),
+                              DataColumn(label: Text(l10n.colBarcode)),
+                              DataColumn(label: Text(l10n.colCategory)),
+                              DataColumn(
+                                label: Text(l10n.colSellingPrice),
+                                numeric: true,
                               ),
-                              const SizedBox(width: 10),
-                              Text(
-                                p.name,
-                                style: TextStyle(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              DataColumn(
+                                label: Text(l10n.colCurrentStock),
+                                numeric: true,
                               ),
+                              DataColumn(label: Text(l10n.colStatus)),
+                              DataColumn(label: Text(l10n.colActions)),
                             ],
+                            rows: rows.map((p) {
+                              final status = statusOf(p);
+
+                              final tone = switch (status) {
+                                ProductStatus.inStock => BadgeTone.success,
+                                ProductStatus.lowStock => BadgeTone.warning,
+                                ProductStatus.outOfStock =>
+                                  BadgeTone.destructive,
+                              };
+
+                              final stockColor = switch (status) {
+                                ProductStatus.inStock => const Color(
+                                  0xFF16A34A,
+                                ),
+                                ProductStatus.lowStock => const Color(
+                                  0xFFF2994A,
+                                ),
+                                ProductStatus.outOfStock => const Color(
+                                  0xFFE4572E,
+                                ),
+                              };
+
+                              final avatarColor = colorForCategory(p.name);
+
+                              return DataRow(
+                                cells: [
+                                  DataCell(
+                                    InkWell(
+                                      onTap: () => _openDetail(p),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: avatarColor
+                                                .withValues(alpha: 0.15),
+                                            child: Text(
+                                              p.name.isNotEmpty
+                                                  ? p.name[0].toUpperCase()
+                                                  : '?',
+                                              style: TextStyle(
+                                                color: avatarColor,
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Text(
+                                            p.name,
+                                            style: TextStyle(
+                                              color: Theme.of(
+                                                context,
+                                              ).colorScheme.primary,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(Text(p.barcode ?? '—')),
+                                  DataCell(
+                                    CategoryChip(
+                                      name: _categoryName(p.categoryId),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      p.sellingPrice != null
+                                          ? '${p.sellingPrice} DA'
+                                          : '—',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF0E7C7B),
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      '${p.stockQuantity}',
+                                      style: TextStyle(
+                                        color: stockColor,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    StatusBadge(
+                                      label: statusLabel(status, l10n),
+                                      tone: tone,
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.visibility_outlined,
+                                            size: 18,
+                                          ),
+                                          color: const Color(0xFF0E7C7B),
+                                          onPressed: () => _openDetail(p),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 18,
+                                          ),
+                                          color: const Color(0xFFF2A93B),
+                                          onPressed: () =>
+                                              _openAddDialog(editing: p),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 18,
+                                          ),
+                                          color: const Color(0xFFE4572E),
+                                          onPressed: () => _confirmDelete(p),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
                           ),
                         ),
-                      ),
-                      DataCell(
-                        Text(p.barcode ?? '—'),
-                      ),
-                      DataCell(
-                        CategoryChip(
-                          name: _categoryName(p.categoryId),
-                        ),
-                      ),
-                      DataCell(
-                        Text(
-                          p.sellingPrice != null
-                              ? '${p.sellingPrice} DA'
-                              : '—',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF0E7C7B),
-                          ),
-                        ),
-                      ),
-                      DataCell(
-                        Text(
-                          '${p.stockQuantity}',
-                          style: TextStyle(
-                            color: stockColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      DataCell(
-                        StatusBadge(
-                          label: statusLabel(status),
-                          tone: tone,
-                        ),
-                      ),
-                      DataCell(
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(
-                                Icons.visibility_outlined,
-                                size: 18,
-                              ),
-                              color: const Color(0xFF0E7C7B),
-                              onPressed: () => _openDetail(p),
-                            ),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.edit_outlined,
-                                size: 18,
-                              ),
-                              color: const Color(0xFFF2A93B),
-                              onPressed: () =>
-                                  _openAddDialog(editing: p),
-                            ),
-                            IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                size: 18,
-                              ),
-                              color: const Color(0xFFE4572E),
-                              onPressed: () => _confirmDelete(p),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
-              ),
-            ),
-          );
-        },
-      ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

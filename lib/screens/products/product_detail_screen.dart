@@ -3,6 +3,7 @@ import '../../data/database/database.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/repositories/category_repository.dart';
 import '../../data/repositories/product_status.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/status_badge.dart';
 
@@ -86,6 +87,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         body: const Center(child: Text('This product no longer exists.')),
       );
     }
+    final l10n = AppLocalizations.of(context)!;
 
     final status = statusOf(product);
     final tone = switch (status) {
@@ -109,7 +111,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
-                StatusBadge(label: statusLabel(status), tone: tone),
+                StatusBadge(label: statusLabel(status, l10n), tone: tone),
               ],
             ),
             const SizedBox(height: 20),
@@ -120,7 +122,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Panel(
-                      title: 'Product Information',
+                      title: l10n.productInfoPanel,
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -130,13 +132,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               spacing: 32,
                               runSpacing: 16,
                               children: [
-                                _InfoField('Category', _categoryName),
-                                _InfoField('Barcode', product.barcode ?? '—'),
+                                _InfoField(l10n.colCategory, _categoryName),
                                 _InfoField(
-                                  'Minimum Stock',
+                                  l10n.colBarcode,
+                                  product.barcode ?? '—',
+                                ),
+                                _InfoField(
+                                  l10n.minimumStockLabel,
                                   '${product.minStock}',
                                 ),
-                                _InfoField('Batches', '${_batches.length}'),
+                                _InfoField(
+                                  l10n.batchesLabel,
+                                  '${_batches.length}',
+                                ),
                               ],
                             ),
                             const SizedBox(height: 20),
@@ -144,17 +152,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               children: [
                                 Expanded(
                                   child: _HighlightBox(
-                                    'Current Stock',
+                                    l10n.currentStockLabel,
                                     '${product.stockQuantity} units',
                                   ),
                                 ),
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: _HighlightBox(
-                                    'Selling Price',
+                                    l10n.sellingPriceLabel,
                                     product.sellingPrice != null
                                         ? '${product.sellingPrice} DA'
-                                        : 'Not set',
+                                        : l10n.notSet,
                                   ),
                                 ),
                               ],
@@ -165,14 +173,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                     const SizedBox(height: 20),
                     Panel(
-                      title: 'Batches',
-                      description: 'FIFO — oldest batch is sold first',
+                      title: l10n.batchesLabel,
+                      description: l10n.batchesPanelDesc,
                       child: _batches.isEmpty
-                          ? const Padding(
-                              padding: EdgeInsets.all(32),
-                              child: Text(
-                                'No inventory yet. Use "Add Stock" to record the first batch.',
-                              ),
+                          ? Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Text(l10n.noBatchesYet),
                             )
                           : LayoutBuilder(
                               builder: (context, constraints) {
@@ -183,18 +189,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                       minWidth: constraints.maxWidth,
                                     ),
                                     child: DataTable(
-                                      columns: const [
-                                        DataColumn(label: Text('Batch')),
+                                      columns: [
+                                        DataColumn(label: Text(l10n.colBatch)),
                                         DataColumn(
-                                          label: Text('Buy Price'),
+                                          label: Text(l10n.colBuyPrice),
                                           numeric: true,
                                         ),
                                         DataColumn(
-                                          label: Text('Remaining Quantity'),
+                                          label: Text(
+                                            l10n.colRemainingQuantity,
+                                          ),
                                           numeric: true,
                                         ),
                                         DataColumn(
-                                          label: Text('Purchase Date'),
+                                          label: Text(l10n.colPurchaseDate),
                                         ),
                                       ],
                                       rows: _batches.asMap().entries.map((
@@ -230,7 +238,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                                             ),
                                                       ),
                                                       child: Text(
-                                                        'NEXT OUT',
+                                                        l10n.nextOutTag,
                                                         style: Theme.of(context)
                                                             .textTheme
                                                             .labelSmall
@@ -271,7 +279,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 );
 
                 final right = Panel(
-                  title: 'Quick Actions',
+                  title: l10n.quickActionsPanel,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -281,7 +289,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           child: FilledButton.icon(
                             onPressed: _openAddStock,
                             icon: const Icon(Icons.add_box_outlined),
-                            label: const Text('Add Stock'),
+                            label: Text(l10n.addStock),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -290,7 +298,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           child: OutlinedButton.icon(
                             onPressed: _openMovements,
                             icon: const Icon(Icons.history),
-                            label: const Text('View Stock Movements'),
+                            label: Text(l10n.viewStockMovements),
                           ),
                         ),
                       ],
@@ -437,6 +445,7 @@ class _AddStockDialogState extends State<_AddStockDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
       title: Column(
@@ -449,10 +458,19 @@ class _AddStockDialogState extends State<_AddStockDialog> {
               color: const Color(0xFF16A34A).withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.add_box_outlined, color: Color(0xFF16A34A), size: 22),
+            child: const Icon(
+              Icons.add_box_outlined,
+              color: Color(0xFF16A34A),
+              size: 22,
+            ),
           ),
           const SizedBox(height: 14),
-          Text('Add Stock', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            l10n.addStock,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ],
       ),
       content: SizedBox(
@@ -465,7 +483,10 @@ class _AddStockDialogState extends State<_AddStockDialog> {
                 Expanded(
                   child: TextField(
                     controller: _quantityController,
-                    decoration: const InputDecoration(labelText: 'Quantity', border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: l10n.quantityLabel,
+                      border: const OutlineInputBorder(),
+                    ),
                     keyboardType: TextInputType.number,
                   ),
                 ),
@@ -473,7 +494,10 @@ class _AddStockDialogState extends State<_AddStockDialog> {
                 Expanded(
                   child: TextField(
                     controller: _buyPriceController,
-                    decoration: const InputDecoration(labelText: 'Buy Price', border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: l10n.buyPriceLabel,
+                      border: const OutlineInputBorder(),
+                    ),
                     keyboardType: TextInputType.number,
                   ),
                 ),
@@ -482,16 +506,23 @@ class _AddStockDialogState extends State<_AddStockDialog> {
             const SizedBox(height: 14),
             TextField(
               controller: _sellingPriceController,
-              decoration: const InputDecoration(labelText: 'Selling Price', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                labelText: l10n.sellingPriceFieldLabel,
+                border: const OutlineInputBorder(),
+              ),
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 14),
             InkWell(
               onTap: _pickDate,
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Purchase Date', border: OutlineInputBorder()),
+                decoration: InputDecoration(
+                  labelText: l10n.purchaseDateLabel,
+                  border: const OutlineInputBorder(),
+                ),
                 child: Text(
-                    '${_purchaseDate.year}-${_purchaseDate.month.toString().padLeft(2, '0')}-${_purchaseDate.day.toString().padLeft(2, '0')}'),
+                  '${_purchaseDate.year}-${_purchaseDate.month.toString().padLeft(2, '0')}-${_purchaseDate.day.toString().padLeft(2, '0')}',
+                ),
               ),
             ),
           ],
@@ -499,11 +530,16 @@ class _AddStockDialogState extends State<_AddStockDialog> {
       ),
       actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF16A34A),
+          ),
           onPressed: _saving ? null : _save,
-          child: const Text('Add Stock'),
+          child: Text(l10n.addStock),
         ),
       ],
     );
@@ -517,8 +553,9 @@ class _MovementsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: const Text('Stock Movements'),
+      title: Text(l10n.stockMovementsTitle),
       content: SizedBox(
         width: 480,
         height: 400,
@@ -529,7 +566,7 @@ class _MovementsDialog extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             final movements = snapshot.data!;
             if (movements.isEmpty)
-              return const Center(child: Text('No movements recorded.'));
+              return Center(child: Text(l10n.noMovementsRecorded));
             return ListView.separated(
               itemCount: movements.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
@@ -557,7 +594,7 @@ class _MovementsDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
+          child: Text(l10n.close),
         ),
       ],
     );

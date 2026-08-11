@@ -372,6 +372,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openAction => 'فتح';
 
   @override
+  String transactionsCount(int count) {
+    return '$count معاملة';
+  }
+
+  @override
   String get noSalesRecordedToday => 'لا توجد مبيعات مسجلة في هذا اليوم.';
 
   @override
@@ -385,6 +390,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteSaleMessage => 'سيتم حذف عملية البيع هذه واسترجاع المخزون.';
+
+  @override
+  String salesForDate(String date) {
+    return 'المبيعات — $date';
+  }
+
+  @override
+  String get salesPanel => 'المبيعات';
 
   @override
   String get settingsTitle => 'الإعدادات';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/database/database.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/sales_day_view.dart';
 import '../../widgets/quick_add_sale_bar.dart';
 
@@ -17,17 +18,28 @@ class _SalesDayDetailScreenState extends State<SalesDayDetailScreen> {
 
   String _formatLongDate(DateTime d) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Sales — ${_formatLongDate(widget.date)}'),
+        title: Text(l10n.salesForDate(_formatLongDate(widget.date))),
         leading: const BackButton(),
       ),
       body: SingleChildScrollView(
@@ -45,7 +57,7 @@ class _SalesDayDetailScreenState extends State<SalesDayDetailScreen> {
               db: widget.db,
               date: widget.date,
               title: '',
-              panelTitle: 'Sales',
+              panelTitle: l10n.salesPanel,
             ),
           ],
         ),

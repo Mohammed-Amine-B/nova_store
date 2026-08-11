@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/database/database.dart';
 import '../../data/repositories/product_repository.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class ProductFormDialog extends StatefulWidget {
   final ProductRepository repo;
@@ -19,11 +20,18 @@ class ProductFormDialog extends StatefulWidget {
 }
 
 class _ProductFormDialogState extends State<ProductFormDialog> {
-  late final _nameController = TextEditingController(text: widget.editing?.name ?? '');
-  late final _codeController = TextEditingController(text: widget.editing?.code ?? '');
-  late final _barcodeController = TextEditingController(text: widget.editing?.barcode ?? '');
-  late final _minStockController =
-      TextEditingController(text: '${widget.editing?.minStock ?? 5}');
+  late final _nameController = TextEditingController(
+    text: widget.editing?.name ?? '',
+  );
+  late final _codeController = TextEditingController(
+    text: widget.editing?.code ?? '',
+  );
+  late final _barcodeController = TextEditingController(
+    text: widget.editing?.barcode ?? '',
+  );
+  late final _minStockController = TextEditingController(
+    text: '${widget.editing?.minStock ?? 5}',
+  );
   int? _categoryId;
   bool _codeManuallyEdited = false;
 
@@ -31,7 +39,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   void initState() {
     super.initState();
     _categoryId = widget.editing?.categoryId;
-    _codeManuallyEdited = widget.editing != null; // don't auto-overwrite code when editing
+    _codeManuallyEdited =
+        widget.editing != null; // don't auto-overwrite code when editing
   }
 
   Future<void> _onNameChanged(String name) async {
@@ -43,14 +52,18 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   }
 
   Future<void> _save() async {
-    if (_nameController.text.trim().isEmpty || _codeController.text.trim().isEmpty) return;
+    if (_nameController.text.trim().isEmpty ||
+        _codeController.text.trim().isEmpty)
+      return;
     final minStock = int.tryParse(_minStockController.text) ?? 0;
     if (widget.editing == null) {
       await widget.repo.add(
         name: _nameController.text,
         code: _codeController.text,
         categoryId: _categoryId,
-        barcode: _barcodeController.text.isEmpty ? null : _barcodeController.text,
+        barcode: _barcodeController.text.isEmpty
+            ? null
+            : _barcodeController.text,
         minStock: minStock,
       );
     } else {
@@ -59,7 +72,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         name: _nameController.text,
         code: _codeController.text,
         categoryId: _categoryId,
-        barcode: _barcodeController.text.isEmpty ? null : _barcodeController.text,
+        barcode: _barcodeController.text.isEmpty
+            ? null
+            : _barcodeController.text,
         minStock: minStock,
       );
     }
@@ -68,6 +83,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
       title: Column(
@@ -77,14 +93,24 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.inventory_2_outlined, color: Theme.of(context).colorScheme.primary, size: 22),
+            child: Icon(
+              Icons.inventory_2_outlined,
+              color: Theme.of(context).colorScheme.primary,
+              size: 22,
+            ),
           ),
           const SizedBox(height: 14),
-          Text(widget.editing == null ? 'Add Product' : 'Edit Product',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            widget.editing == null ? l10n.addProduct : l10n.editProduct,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
         ],
       ),
       content: SizedBox(
@@ -94,7 +120,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           children: [
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                labelText: l10n.productNameLabel,
+                border: const OutlineInputBorder(),
+              ),
               onChanged: _onNameChanged,
             ),
             const SizedBox(height: 14),
@@ -103,7 +132,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 Expanded(
                   child: TextField(
                     controller: _codeController,
-                    decoration: const InputDecoration(labelText: 'Code', border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: l10n.productCodeLabel,
+                      border: const OutlineInputBorder(),
+                    ),
                     onChanged: (_) => _codeManuallyEdited = true,
                   ),
                 ),
@@ -111,7 +143,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 Expanded(
                   child: TextField(
                     controller: _barcodeController,
-                    decoration: const InputDecoration(labelText: 'Barcode (optional)', border: OutlineInputBorder()),
+                    decoration: InputDecoration(
+                      labelText: l10n.barcodeOptionalLabel,
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
                 ),
               ],
@@ -120,17 +155,25 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             DropdownButtonFormField<int?>(
               initialValue: _categoryId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Category (optional)', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                labelText: l10n.categoryOptionalLabel,
+                border: const OutlineInputBorder(),
+              ),
               items: [
-                const DropdownMenuItem(value: null, child: Text('None')),
-                ...widget.categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))),
+                DropdownMenuItem(value: null, child: Text(l10n.noneOption)),
+                ...widget.categories.map(
+                  (c) => DropdownMenuItem(value: c.id, child: Text(c.name)),
+                ),
               ],
               onChanged: (v) => setState(() => _categoryId = v),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: _minStockController,
-              decoration: const InputDecoration(labelText: 'Low stock threshold', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                labelText: l10n.lowStockThresholdLabel,
+                border: const OutlineInputBorder(),
+              ),
               keyboardType: TextInputType.number,
             ),
           ],
@@ -138,8 +181,11 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       ),
       actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        FilledButton(onPressed: _save, child: const Text('Save')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(l10n.save)),
       ],
     );
   }

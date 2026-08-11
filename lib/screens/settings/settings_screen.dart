@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/database/database.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/panel.dart';
 
@@ -77,15 +78,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
+    final l10n = AppLocalizations.of(context)!;
 
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const PageHeader(title: 'Settings', subtitle: 'App and store preferences'),
+          PageHeader(
+            title: l10n.settingsTitle,
+            subtitle: l10n.settingsSubtitle,
+          ),
           Panel(
-            title: 'Shop Name',
-            description: 'Shown in the sidebar and used on receipts',
+            title: l10n.shopNamePanel,
+            description: l10n.shopNamePanelDesc,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Row(
@@ -93,26 +98,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Expanded(
                     child: TextField(
                       controller: _shopNameController,
-                      decoration: const InputDecoration(border: OutlineInputBorder()),
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  FilledButton(onPressed: _saveShopName, child: const Text('Save')),
+                  FilledButton(
+                    onPressed: _saveShopName,
+                    child: Text(l10n.save),
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 20),
           Panel(
-            title: 'Theme',
-            description: 'Choose how Nova Store looks',
+            title: l10n.themePanel,
+            description: l10n.themePanelDesc,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'light', label: Text('Light'), icon: Icon(Icons.light_mode_outlined)),
-                  ButtonSegment(value: 'dark', label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined)),
-                  ButtonSegment(value: 'system', label: Text('System'), icon: Icon(Icons.brightness_auto_outlined)),
+                segments: [
+                  ButtonSegment(
+                    value: 'light',
+                    label: Text(l10n.themeLight),
+                    icon: const Icon(Icons.light_mode_outlined),
+                  ),
+                  ButtonSegment(
+                    value: 'dark',
+                    label: Text(l10n.themeDark),
+                    icon: const Icon(Icons.dark_mode_outlined),
+                  ),
+                  ButtonSegment(
+                    value: 'system',
+                    label: Text(l10n.themeSystem),
+                    icon: const Icon(Icons.brightness_auto_outlined),
+                  ),
                 ],
                 selected: {_themeMode},
                 onSelectionChanged: (s) => _onThemeChanged(s.first),
@@ -121,8 +143,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
           Panel(
-            title: 'Language',
-            description: 'Choose the app language',
+            title: l10n.languagePanel,
+            description: l10n.languagePanelDesc,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: SegmentedButton<String>(
@@ -138,7 +160,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           if (_saved) ...[
             const SizedBox(height: 12),
-            Text('Saved', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+            Text(
+              l10n.savedLabel,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
           ],
         ],
       ),

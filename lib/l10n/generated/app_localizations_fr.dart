@@ -374,6 +374,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openAction => 'Ouvrir';
 
   @override
+  String transactionsCount(int count) {
+    return '$count transactions';
+  }
+
+  @override
   String get noSalesRecordedToday => 'Aucune vente enregistrée ce jour-là.';
 
   @override
@@ -388,6 +393,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteSaleMessage =>
       'Cette vente sera supprimée et le stock sera restauré.';
+
+  @override
+  String salesForDate(String date) {
+    return 'Ventes — $date';
+  }
+
+  @override
+  String get salesPanel => 'Ventes';
 
   @override
   String get settingsTitle => 'Paramètres';

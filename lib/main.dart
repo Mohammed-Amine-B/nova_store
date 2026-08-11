@@ -71,9 +71,18 @@ class _NovaStoreAppState extends State<NovaStoreApp> {
     if (_loading) {
       return const MaterialApp(home: Scaffold(body: Center(child: CircularProgressIndicator())));
     }
+    final isArabic = _locale.languageCode == 'ar';
     return MaterialApp(
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: isArabic
+          ? AppTheme.light.copyWith(
+              textTheme: AppTheme.light.textTheme.apply(fontFamily: 'Amiri'),
+            )
+          : AppTheme.light,
+      darkTheme: isArabic
+          ? AppTheme.dark.copyWith(
+              textTheme: AppTheme.dark.textTheme.apply(fontFamily: 'Amiri'),
+            )
+          : AppTheme.dark,
       themeMode: _themeMode,
       locale: _locale,
       localizationsDelegates: const [

@@ -784,6 +784,12 @@ abstract class AppLocalizations {
   /// **'Open'**
   String get openAction;
 
+  /// No description provided for @transactionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String transactionsCount(int count);
+
   /// No description provided for @noSalesRecordedToday.
   ///
   /// In en, this message translates to:
@@ -813,6 +819,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This sale will be removed and its stock restored.'**
   String get deleteSaleMessage;
+
+  /// No description provided for @salesForDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales — {date}'**
+  String salesForDate(String date);
+
+  /// No description provided for @salesPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get salesPanel;
 
   /// No description provided for @settingsTitle.
   ///
