@@ -106,8 +106,9 @@ class AppTheme {
         ),
       ),
       dividerColor: border,
-      fontFamily: 'Inter', // add the font later in Step 10 if desired
+      fontFamily: 'Amiri',
       textTheme: Typography.material2021().black.apply(
+            fontFamily: 'Amiri',
             bodyColor: foreground,
             displayColor: foreground,
           ),

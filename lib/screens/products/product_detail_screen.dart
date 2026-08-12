@@ -6,7 +6,6 @@ import '../../data/repositories/product_status.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../widgets/panel.dart';
 import '../../widgets/status_badge.dart';
-import '../../data/repositories/category_repository.dart';
 import '../../widgets/confirm_dialog.dart';
 import 'product_form_dialog.dart';
 
